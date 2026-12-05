@@ -1,3 +1,4 @@
+const http = require('http');
 const TelegramBot = require('node-telegram-bot-api');
 
 const token = process.env.BOT_TOKEN;
@@ -5,6 +6,15 @@ if (!token) {
   console.error('Error: กรุณาตั้งค่า BOT_TOKEN ใน Environment Variables ก่อนรันบอท');
   process.exit(1);
 }
+
+// เปิด HTTP server เพื่อให้ Web Service บน Render ผ่านการตรวจพอร์ตและไม่ Timed Out
+const port = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Bot is alive');
+}).listen(port, () => {
+  console.log(`HTTP keep-alive server listening on port ${port}`);
+});
 
 const bot = new TelegramBot(token, { polling: true });
 
